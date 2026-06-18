@@ -8,112 +8,222 @@
 
 ## System Overview
 
+### High-Level Architecture
+
+```mermaid
+graph LR
+    User([👤 User])
+    Frontend[🎨 Next.js Frontend]
+    Backend[⚙️ FastAPI Backend]
+    Data[(💾 Data Stores)]
+    
+    User -->|interacts| Frontend
+    Frontend -->|API calls| Backend
+    Backend -->|reads/writes| Data
+    
+    style User fill:#e1f5ff,stroke:#333
+    style Frontend fill:#fff4e6,stroke:#333
+    style Backend fill:#e8f5e9,stroke:#333
+    style Data fill:#f3e5f5,stroke:#333
+```
+
+**Simple Flow:** User → Frontend UI → Backend API → Data Stores → Content Generated
+
+---
+
+### 1. Frontend Layer (Next.js)
+
 ```mermaid
 graph TB
-    subgraph "Frontend - Next.js"
-        UI[Chat Interface]
-        Review[Review Surface]
-        Analytics[Analytics Dashboard]
-        Tracking[Content Tracking]
-        Marketplace[Marketplace Viewer]
+    subgraph Frontend["🎨 Frontend Pages"]
+        Chat[💬 Chat<br/>Request content]
+        Review[✅ Review<br/>Approve/Reject]
+        Analytics[📊 Analytics<br/>Metrics dashboard]
+        Tracking[📋 Tracking<br/>Content history]
     end
+    
+    API[⚙️ FastAPI Backend]
+    
+    Chat -->|POST /run| API
+    Review -->|POST /resume| API
+    Analytics -->|GET /analytics| API
+    Tracking -->|GET /tracking| API
+    
+    style Chat fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style Review fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style Analytics fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style Tracking fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+```
 
-    subgraph "Backend - FastAPI + LangGraph"
-        API[FastAPI Endpoints]
-        Graph[LangGraph Workflow]
-        
-        subgraph "Graph Nodes"
-            Input[collect_inputs]
-            Resolve[resolve_tracking_scope]
-            Sterling[read_opportunity_context]
-            Enrich[enrich_solution_scope]
-            Retrieve[retrieve_context]
-            Brief[build_brief]
-            Draft[draft_content]
-            Critic[critic_check]
-            ReviewGate[present_for_review]
-            Save[save_or_approve]
-            CRMPrep[prepare_crm_sync]
-            CRMGate[write_opportunity_context]
-            Update[update_tracking_state]
-        end
+---
+
+### 2. Backend Workflow (Simplified)
+
+```mermaid
+graph LR
+    A[📝 Request] --> B[🔍 Research]
+    B --> C[✍️ Draft]
+    C --> D[👁️ Review Gate]
+    D -->|approve| E[💾 Save]
+    D -->|reject| C
+    E --> F[✅ Done]
+    
+    style D fill:#ffe082,stroke:#f57f17,stroke-width:3px
+```
+
+**Key Steps:**
+1. **Request** - User submits content request
+2. **Research** - Gather context (CRM, docs, memory)
+3. **Draft** - AI generates content
+4. **Review Gate** - Human approves/rejects ⚠️
+5. **Save** - Store approved content
+
+---
+
+### 3. Data Layer
+
+```mermaid
+graph TB
+    subgraph Data["💾 Data Stores"]
+        PG[(🐘 PostgreSQL<br/>Content & Tracking)]
+        PC[(🔎 Pinecone<br/>Vector Search)]
+        M0[(🧠 mem0<br/>Memory & Learning)]
+        ST[(🏢 Sterling OMS<br/>CRM System)]
     end
+    
+    Backend[⚙️ Backend]
+    
+    Backend -->|save content| PG
+    Backend -->|search docs| PC
+    Backend -->|recall memory| M0
+    Backend -->|read opportunities| ST
+    
+    style PG fill:#bbdefb,stroke:#1976d2
+    style PC fill:#c8e6c9,stroke:#388e3c
+    style M0 fill:#f8bbd0,stroke:#c2185b
+    style ST fill:#fff9c4,stroke:#f57f00
+```
 
-    subgraph "Deep Agents (LangChain)"
-        Orchestrator[Orchestrator Agent]
-        Researcher[Researcher Subagent]
-        Writers[Channel Writers]
-        CriticAgent[Critic Subagent]
+**What Each Stores:**
+- **PostgreSQL** - Content versions, campaigns, reviews (transactional data)
+- **Pinecone** - Product docs, ICP profiles (semantic search)
+- **mem0** - Approved examples, user preferences (learning)
+- **Sterling** - Opportunities, deals, accounts (CRM source of truth)
+
+---
+
+### 4. Content Generation Flow
+
+```mermaid
+graph LR
+    subgraph Channels["📢 Output Channels"]
+        LI[💼 LinkedIn]
+        EM[📧 Email]
+        BL[📝 Blog]
+        MP[🏪 Marketplace]
     end
+    
+    Agent[🤖 AI Agent]
+    
+    Agent -->|generates| LI
+    Agent -->|generates| EM
+    Agent -->|generates| BL
+    Agent -->|generates| MP
+    
+    style Agent fill:#e1bee7,stroke:#7b1fa2,stroke-width:2px
+    style LI fill:#e3f2fd,stroke:#1976d2
+    style EM fill:#fff3e0,stroke:#f57c00
+    style BL fill:#f3e5f5,stroke:#7b1fa2
+    style MP fill:#e8f5e9,stroke:#388e3c
+```
 
-    subgraph "Data Layer"
-        Postgres[(PostgreSQL<br/>Transactional State)]
-        Pinecone[(Pinecone<br/>Vector Store)]
-        Mem0[(mem0<br/>Memory Service)]
-        SterlingOMS[Sterling OMS<br/>InteropHttpServlet]
-    end
+**Multi-Channel Support:**
+- LinkedIn posts (campaign-based)
+- Opportunity emails (CRM-driven)
+- Blog articles (thought leadership)
+- Marketplace listings (Azure/AWS/GCP)
 
-    subgraph "Content Channels"
-        LinkedIn[LinkedIn Post]
-        Email[Opportunity Email]
-        Blog[Blog Article]
-        MarketplaceListing[Marketplace Listing]
-    end
+---
 
-    UI --> API
-    Review --> API
-    Analytics --> API
-    Tracking --> API
-    Marketplace --> API
-    
-    API --> Graph
-    Graph --> Input
-    Input --> Resolve
-    Resolve -->|email channel| Sterling
-    Resolve -->|campaign channels| Retrieve
-    Sterling --> Enrich
-    Enrich --> Retrieve
-    Retrieve --> Brief
-    Brief --> Draft
-    Draft --> Critic
-    Critic --> ReviewGate
-    ReviewGate -->|HITL Gate| Review
-    Review -->|approve/reject/regenerate| Save
-    Save -->|email + approved + confirm| CRMPrep
-    CRMPrep --> CRMGate
-    CRMGate -->|HITL Gate| Review
-    Review -->|confirm| Update
-    Save -->|campaign| Update
-    
-    Draft --> Orchestrator
-    Orchestrator --> Researcher
-    Orchestrator --> Writers
-    Orchestrator --> CriticAgent
-    
-    Researcher --> Pinecone
-    Brief --> Pinecone
-    Input --> Mem0
-    Save --> Mem0
-    Update --> Mem0
-    
-    Sterling --> SterlingOMS
-    CRMGate --> SterlingOMS
-    
-    Input --> Postgres
-    Save --> Postgres
-    Update --> Postgres
-    
-    Writers -->|output| LinkedIn
-    Writers -->|output| Email
-    Writers -->|output| Blog
-    Writers -->|output| MarketplaceListing
+### 5. Human-in-the-Loop Gates
 
-    style ReviewGate fill:#e0a93b,stroke:#333,stroke-width:3px
-    style CRMGate fill:#e0a93b,stroke:#333,stroke-width:3px
-    style Postgres fill:#5b8cff,stroke:#333
-    style Pinecone fill:#5b8cff,stroke:#333
-    style Mem0 fill:#5b8cff,stroke:#333
-    style SterlingOMS fill:#3fbf7f,stroke:#333
+```mermaid
+graph TB
+    Draft[✍️ Draft Generated]
+    
+    Gate1{👁️ Content<br/>Review Gate}
+    
+    Gate2{👁️ CRM Sync<br/>Gate}
+    
+    Save[💾 Save Content]
+    CRM[🏢 Update CRM]
+    Done[✅ Complete]
+    
+    Draft --> Gate1
+    Gate1 -->|✅ approve| Save
+    Gate1 -->|❌ reject| Draft
+    Gate1 -->|🔄 regenerate| Draft
+    
+    Save -->|if email + confirm| Gate2
+    Gate2 -->|✅ confirm| CRM
+    Gate2 -->|❌ skip| Done
+    CRM --> Done
+    Save -->|if campaign| Done
+    
+    style Gate1 fill:#ffe082,stroke:#f57f17,stroke-width:3px
+    style Gate2 fill:#ffe082,stroke:#f57f17,stroke-width:3px
+```
+
+**Two Safety Gates:**
+1. **Content Review** - Human approves draft before saving
+2. **CRM Sync** - Human confirms before writing to Sterling
+
+**No autonomous actions** - Everything requires human approval ✅
+
+---
+
+### 6. Complete System (Text Diagram)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      👤 USER INTERFACE                          │
+│  💬 Chat  │  ✅ Review  │  📊 Analytics  │  📋 Tracking         │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         │ HTTP/SSE
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    ⚙️  BACKEND (FastAPI)                        │
+│                                                                   │
+│   ┌─────────────── LangGraph Workflow ───────────────┐          │
+│   │                                                    │          │
+│   │  1️⃣  Collect Input                                │          │
+│   │  2️⃣  Research (Pinecone + Sterling + mem0)       │          │
+│   │  3️⃣  Build Brief (cached if seen before)         │          │
+│   │  4️⃣  Draft Content (Deep Agents)                 │          │
+│   │  5️⃣  Critic Check (linters)                      │          │
+│   │  6️⃣  👁️  REVIEW GATE → User Approval ⚠️           │          │
+│   │  7️⃣  Save to Database                            │          │
+│   │  8️⃣  👁️  CRM SYNC GATE → User Confirms ⚠️         │          │
+│   │  9️⃣  Update Sterling (if confirmed)              │          │
+│   │                                                    │          │
+│   └────────────────────────────────────────────────────┘          │
+│                                                                   │
+└───────┬───────────┬───────────┬───────────┬──────────────────────┘
+        │           │           │           │
+        ▼           ▼           ▼           ▼
+   ┌────────┐  ┌────────┐  ┌────────┐  ┌─────────┐
+   │   🐘   │  │   🔎   │  │   🧠   │  │   🏢    │
+   │Postgres│  │Pinecone│  │  mem0  │  │Sterling │
+   │Content │  │ Vector │  │ Memory │  │   CRM   │
+   └────────┘  └────────┘  └────────┘  └─────────┘
+
+                         │
+                         ▼
+              📢 GENERATED CONTENT
+   ┌──────────┬──────────┬──────────┬──────────┐
+   │💼LinkedIn│📧  Email │📝  Blog  │🏪Mktplace│
+   └──────────┴──────────┴──────────┴──────────┘
 ```
 
 ---
