@@ -1,0 +1,15 @@
+<OrderList>
+  <Order OrderNo="QUOTE-555" OrderHeaderKey="OHK-1" EnterpriseCode="Aurora" OrderDate="2026-06-01">
+    <OrderLines>
+      <OrderLine OrderLineKey="OL-1" PrimeLineNo="1" SubLineNo="1">
+        <Item ItemID="PLX-CORE" ItemDesc="Plantrix Core Platform" ProductLine="Platform" ProductClass="SOFTWARE" UnitOfMeasure="EACH"/>
+      </OrderLine>
+      <OrderLine OrderLineKey="OL-2" PrimeLineNo="2" SubLineNo="1">
+        <Item ItemID="PLX-RECON" ItemDesc="Automated Reconciliation Module" ProductLine="Finance" ProductClass="SOFTWARE" UnitOfMeasure="EACH"/>
+      </OrderLine>
+      <OrderLine OrderLineKey="OL-3" PrimeLineNo="3" SubLineNo="1">
+        <Item ItemID="PLX-RECON" ItemDesc="Automated Reconciliation Module" ProductLine="Finance" ProductClass="SOFTWARE" UnitOfMeasure="EACH"/>
+      </OrderLine>
+    </OrderLines>
+  </Order>
+</OrderList>

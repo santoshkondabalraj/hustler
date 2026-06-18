@@ -1,0 +1,23 @@
+<Opportunity OpportunityID="OPP-1001" EnterpriseCode="Aurora" DocumentType="0020"
+  Description="Manual reconciliation across 6 spreadsheets is costing the finance team ~20 hours a week."
+  OpportunityName="Cut monthly close time in half with Plantrix"
+  LeadOrigin="INCUMBENT:Acme Legacy ERP"
+  TeamCode="CTA:book_demo"
+  CurrencyValue="120000.0"
+  ProbableSuccessRate="60"
+  ExpectedCloseDate="2026-09-30"
+  OwnerUserID="rep-77"
+  BuyerOrganizationCode="BUYER-ACME">
+  <PrimaryQuote OrderNo="QUOTE-555"/>
+  <BuyerContactAddress FirstName="Dana" LastName="Lopez" JobTitle="VP Finance"
+    EMailID="dana.lopez@acme.example" DayPhone="555-0100"
+    AddressLine1="500 Market St" City="San Francisco" State="CA" ZipCode="94105"/>
+  <Notes>
+    <Note ReasonCode="SUCCESS_CRITERIA" SequenceNo="1" NoteText="Old success criteria text" VisibleToAll="Y" ContactUser="rep-77"/>
+    <Note ReasonCode="SUCCESS_CRITERIA" SequenceNo="7" NoteText="Close books in 3 days with one source of truth" VisibleToAll="Y" ContactUser="rep-77"/>
+    <Note ReasonCode="OBJECTION" SequenceNo="2" NoteText="Worried about migration risk from legacy ERP" VisibleToAll="Y" ContactUser="rep-77"/>
+    <Note ReasonCode="MEETING_SUMMARY" SequenceNo="3" NoteText="Discovery call covered close process and pain points" ContactTime="2026-06-10T15:00:00" ContactType="discovery" VisibleToAll="Y" ContactUser="rep-77"/>
+    <Note ReasonCode="NEXT_STEP" SequenceNo="4" NoteText="Send tailored ROI model and schedule technical demo" ContactTime="2026-06-20T17:00:00" VisibleToAll="Y" ContactUser="rep-77"/>
+    <Note ReasonCode="PROOF_POINT" SequenceNo="5" NoteText="Northwind cut close time from 9 to 4 days" VisibleToAll="Y" ContactUser="rep-77"/>
+  </Notes>
+</Opportunity>

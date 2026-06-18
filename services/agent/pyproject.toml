@@ -1,0 +1,77 @@
+[project]
+name = "hustler-agent"
+version = "0.1.0"
+description = "Hustler — SaaS GTM content agent (Deep Agents + LangGraph backend)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # --- Agent / orchestration ---
+    "deepagents>=0.6.10",
+    "langchain>=1.0,<2.0",
+    "langchain-core>=1.0,<2.0",
+    "langgraph>=1.0,<2.0",
+    "langchain-openai>=1.3.2",
+    "langchain-anthropic>=1.0",
+    "langchain-google-genai>=2.0",
+    # --- Config / models ---
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-dotenv>=1.0",
+    # --- Persistence (Postgres: transactional state only) ---
+    "SQLAlchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    # --- Retrieval (vector store behind adapter) ---
+    "pinecone>=5.0",
+    "rank-bm25>=0.2.2",
+    "tiktoken>=0.7",
+    # --- Memory (NOT Postgres) ---
+    "mem0ai>=0.1.40",
+    # --- Sterling Interop client + XML ---
+    "httpx>=0.27",
+    "lxml>=5.2",
+    "tenacity>=8.3",
+    # --- API surface ---
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sse-starlette>=2.1",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+hustler = "hustler.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "ipykernel>=6.29",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hustler"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests favor readable inline fixtures; templates hold long single-line XML by design.
+"tests/**" = ["E501"]
+"src/hustler/sterling/templates.py" = ["E501"]
+# FastAPI uses File()/Form()/Depends() in argument defaults by design.
+"src/hustler/api/app.py" = ["B008"]

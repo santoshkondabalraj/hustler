@@ -1,0 +1,4 @@
+<OpportunityList>
+  <Opportunity OpportunityID="OPP-1001" EnterpriseCode="Aurora" OpportunityName="Cut monthly close time in half with Plantrix" OwnerUserID="rep-77" BuyerOrganizationCode="BUYER-ACME" CurrencyValue="120000" ProbableSuccessRate="60" ExpectedCloseDate="2026-09-30" Status="Identified"/>
+  <Opportunity OpportunityID="OPP-1002" EnterpriseCode="Aurora" OpportunityName="Plantrix for Northwind expansion" OwnerUserID="rep-77" BuyerOrganizationCode="BUYER-NW" CurrencyValue="84000" ProbableSuccessRate="40" ExpectedCloseDate="2026-11-15" Status="Qualified"/>
+</OpportunityList>

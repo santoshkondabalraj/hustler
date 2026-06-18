@@ -1,0 +1,38 @@
+# Monorepo root .gitignore
+# Service-specific .gitignore files in services/agent/ and apps/web/ handle their own artifacts
+
+# Environment variables — NEVER commit
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Claude Code session files (if you want to exclude them)
+# .claude/
